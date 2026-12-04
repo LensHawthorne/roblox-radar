@@ -30,7 +30,9 @@
 //     the total-visits top-10 baseline.
 //
 // The program reads /input/<id>.in and writes /output/<id>.out (argv paths
-// override, for local testing). Deterministic, dependency-free, fast.
+// override, for local testing). Under the process driver the mounts are
+// passed as MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR instead, so those win
+// over the /input and /output defaults. Deterministic, dependency-free, fast.
 
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, basename } from "node:path";
@@ -160,12 +162,13 @@ function main(): void {
     inPath = process.argv[2];
     outPath = process.argv[3];
   } else {
-    const dir = "/input";
+    const dir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
+    const outDir0 = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
     const files = readdirSync(dir).filter((f) => f.endsWith(".in")).sort();
-    if (files.length === 0) throw new Error("no .in file under /input");
+    if (files.length === 0) throw new Error(`no .in file under ${dir}`);
     const id = basename(files[0], ".in");
     inPath = join(dir, files[0]);
-    outPath = join("/output", id + ".out");
+    outPath = join(outDir0, id + ".out");
   }
 
   const snap = JSON.parse(readFileSync(inPath, "utf8"));
